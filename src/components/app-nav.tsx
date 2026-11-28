@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { mostrarEmBreve } from './em-breve'
 
 const itens = [
   {
@@ -55,13 +54,9 @@ export function AppNav() {
         ))}
       </nav>
 
-      <div
-        className={'fab' + (fabVisivel ? '' : ' hidden')}
-        id="main-fab"
-        onClick={() => mostrarEmBreve('Novo projeto')}
-      >
+      <Link href="/projetos/novo" className={'fab' + (fabVisivel ? '' : ' hidden')} id="main-fab">
         <svg width="22" height="22" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-      </div>
+      </Link>
     </>
   )
 }

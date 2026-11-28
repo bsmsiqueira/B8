@@ -3,7 +3,6 @@ import { getSession } from '@/lib/session'
 import { agoraSP, diasPT, mesesFull, primeiroNome, saudacao } from '@/lib/format'
 import { listarProjetosAtivos } from '@/lib/projetos'
 import { AddProjectCard, ProjectCard, situacao } from '@/components/project-card'
-import { EmBreve } from '@/components/em-breve-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,7 +31,7 @@ export default async function DashboardPage() {
 
       <div className="section-row">
         <div className="section-title">Projetos</div>
-        <EmBreve className="link" label="Novo projeto">+ Novo</EmBreve>
+        <Link href="/projetos/novo" className="link">+ Novo</Link>
       </div>
       {projetos.slice(0, 5).map((p) => (
         <ProjectCard key={p.id} p={p} hoje={hoje} />

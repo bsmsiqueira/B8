@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { agoraSP } from '@/lib/format'
 import { listarProjetosAtivos } from '@/lib/projetos'
 import { AddProjectCard, ProjectCard, situacao, type Situacao } from '@/components/project-card'
-import { EmBreve } from '@/components/em-breve-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +22,7 @@ export default async function ProjetosPage({ searchParams }: { searchParams: { f
     <div className="screen active" id="screen-projetos">
       <div className="section-row" style={{ marginBottom: 16 }}>
         <h2 style={{ fontSize: 22 }}>Projetos</h2>
-        <EmBreve className="link" label="Novo projeto">+ Novo</EmBreve>
+        <Link href="/projetos/novo" className="link">+ Novo</Link>
       </div>
 
       <div className="prof-filters" style={{ marginBottom: 16 }}>
