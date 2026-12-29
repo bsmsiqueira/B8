@@ -1,10 +1,15 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { dataCurta } from '@/lib/cronograma'
 import { diasUteisEntre, statusDasTarefas, type ChecklistItem, type Etapa, type StatusTarefa, type Tarefa } from '@/lib/tarefas'
 import { salvarCard, salvarTarefa } from './actions'
+import { Sheet } from '@/components/sheet'
+import { TabVistoria } from './tab-vistoria'
+import type { ResumoVistoria } from '@/lib/vistorias'
+
+type Aba = 'tarefas' | 'cronograma' | 'vistoria'
 
 type Projeto = { id: string; titulo: string; area: number | null; inicio: string | null; fim: string | null }
 
@@ -69,59 +74,6 @@ function Card({ t, s, onClick }: { t: Tarefa; s: StatusTarefa; onClick: () => vo
   )
 }
 
-/* ───────────── Bottom sheet com arrastar para fechar ───────────── */
-function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
-  const sheetRef = useRef<HTMLDivElement>(null)
-  const overlayRef = useRef<HTMLDivElement>(null)
-  const startY = useRef(0)
-
-  const fecharAnimado = () => {
-    const sheet = sheetRef.current
-    const overlay = overlayRef.current
-    if (!sheet || !overlay) return onClose()
-    sheet.style.transition = 'transform .28s cubic-bezier(.4,0,1,1)'
-    sheet.style.transform = 'translateY(100%)'
-    overlay.style.transition = 'background .28s'
-    overlay.style.background = 'rgba(0,0,0,0)'
-    setTimeout(() => {
-      sheet.style.transform = ''
-      sheet.style.transition = ''
-      overlay.style.background = ''
-      overlay.style.transition = ''
-      onClose()
-    }, 280)
-  }
-
-  return (
-    <div ref={overlayRef} className={'overlay' + (open ? ' open' : '')} onClick={(e) => { if (e.target === overlayRef.current) fecharAnimado() }}>
-      <div
-        ref={sheetRef}
-        className="sheet"
-        onTouchStart={(e) => { startY.current = e.touches[0].clientY; if (sheetRef.current) sheetRef.current.style.transition = 'none' }}
-        onTouchMove={(e) => {
-          const dy = e.touches[0].clientY - startY.current
-          const sheet = sheetRef.current
-          if (sheet && dy > 0 && sheet.scrollTop <= 0) {
-            sheet.style.transform = `translateY(${dy}px)`
-            if (overlayRef.current) overlayRef.current.style.background = `rgba(0,0,0,${Math.max(0, 0.45 - dy / 400)})`
-          }
-        }}
-        onTouchEnd={(e) => {
-          const dy = e.changedTouches[0].clientY - startY.current
-          const sheet = sheetRef.current
-          if (!sheet) return
-          sheet.style.transition = ''
-          if (dy > 100 && sheet.scrollTop <= 0) fecharAnimado()
-          else { sheet.style.transform = ''; if (overlayRef.current) overlayRef.current.style.background = '' }
-        }}
-      >
-        <div className="sheet-handle" />
-        {children}
-      </div>
-    </div>
-  )
-}
-
 const badgeStatus: Record<StatusTarefa, { bg: string; color: string; label: string }> = {
   'concluída': { bg: '#E5E7EB', color: '#374151', label: 'Concluída' },
   'atrasada': { bg: '#FDE8E8', color: '#991B1B', label: 'Atrasada' },
@@ -134,16 +86,18 @@ const rotulo: React.CSSProperties = { fontSize: 11, fontWeight: 600, color: 'var
 const linhaInfo: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 14 }
 
 /* ───────────── Tela ───────────── */
-export function Detalhe({ hoje, projeto, etapas, tarefas, equipe }: {
+export function Detalhe({ hoje, projeto, etapas, tarefas, equipe, vistorias, abaInicial = 'tarefas' }: {
   hoje: string
   projeto: Projeto
   etapas: Etapa[]
   tarefas: Tarefa[]
   equipe: Record<string, string>
+  vistorias: ResumoVistoria[] | null
+  abaInicial?: Aba
 }) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
-  const [aba, setAba] = useState<'tarefas' | 'cronograma'>('tarefas')
+  const [aba, setAba] = useState<Aba>(abaInicial)
 
   const { atual, status } = useMemo(() => statusDasTarefas(etapas, tarefas, hoje), [etapas, tarefas, hoje])
   const total = tarefas.length
@@ -224,6 +178,7 @@ export function Detalhe({ hoje, projeto, etapas, tarefas, equipe }: {
       <div className="proj-tabs">
         <div className={'proj-tab' + (aba === 'tarefas' ? ' active' : '')} onClick={() => setAba('tarefas')}>Tarefas</div>
         <div className={'proj-tab' + (aba === 'cronograma' ? ' active' : '')} onClick={() => setAba('cronograma')}>Cronograma</div>
+        <div className={'proj-tab' + (aba === 'vistoria' ? ' active' : '')} onClick={() => setAba('vistoria')}>Vistoria</div>
       </div>
 
       {/* ══ TAB TAREFAS — Kanban horizontal ══ */}
@@ -324,6 +279,9 @@ export function Detalhe({ hoje, projeto, etapas, tarefas, equipe }: {
           </div>
         </div>
       )}
+
+      {/* ══ TAB VISTORIA ══ */}
+      {aba === 'vistoria' && <TabVistoria projetoId={projeto.id} hoje={hoje} vistorias={vistorias} equipe={equipe} />}
 
       {/* ══ SHEET — detalhe da tarefa ══ */}
       <Sheet open={!!aberta} onClose={() => setAberta(null)}>
