@@ -3,6 +3,7 @@
 import { useFormState, useFormStatus } from 'react-dom'
 import { salvarPerfil, type PerfilState } from './actions'
 import { logout } from '@/app/login/actions'
+import { resetPostHog } from '@/components/posthog-init'
 
 const inputStyle: React.CSSProperties = {
   width: '100%', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px',
@@ -44,7 +45,7 @@ export function PerfilForm({ nome, email, escritorio, podeEditarEscritorio }: {
         {state.ok && <div className="login-error" style={{ color: 'var(--green)' }}>Alterações salvas.</div>}
         <Salvar />
       </form>
-      <form action={logout}>
+      <form action={logout} onSubmit={resetPostHog}>
         <button className="btn-secondary" style={{ color: 'var(--red)', borderColor: 'var(--red)' }} type="submit">Sair da conta</button>
       </form>
     </>
